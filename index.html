@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantern Solitaire</title>
+<meta name="claude:search" content="Lantern Solitaire is a classic seven-column patience card game with big, easy-to-read cards, made for phones. Tap or drag cards to build four piles from Ace to King. Each win lights the lanterns and reveals a Bible verse for your collection. It looks like a warm lamplit table at night, in deep plum with golden light.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1424;--glow:#7a3550;--ink:#fbefe0;--soft:#e8cdb8;--acc:#ffb627;--card:#fffdf8;--red:#c4122f;--blk:#18181c;--line:rgba(255,200,140,.38)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;pointer-events:none;background:radial-gradient(110% 60% at 50% -8%,var(--glow),transparent 70%)}
+#warm{position:fixed;inset:0;pointer-events:none;background:radial-gradient(90% 55% at 50% 40%,rgba(255,182,39,.28),transparent 72%);opacity:0;transition:opacity .6s}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top))}
+h1{font:400 clamp(24px,6.4vw,36px)/1.05 'Young Serif',Georgia,serif;margin:0;letter-spacing:.2px}
+h1 svg{width:.8em;height:1em;vertical-align:-.12em;margin-right:.25em}
+#stat{font-size:16px;color:var(--soft);text-align:right;white-space:nowrap}
+#stat b{color:var(--ink);font-size:20px}
+main{position:relative;flex:1;display:flex;justify-content:center;padding:6px max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
+#board{position:relative;width:100%;max-width:820px;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.slot{position:absolute;border:2px dashed var(--line);border-radius:calc(var(--w)*.12);display:grid;place-items:center;color:var(--line);font:700 calc(var(--w)*.4)/1 'Atkinson Hyperlegible',sans-serif}
+.slot svg{width:55%;height:55%}
+.slot.stock{border-style:solid;cursor:pointer}
+.slot.stock span{font-size:calc(var(--w)*.22);color:var(--soft);text-align:center;line-height:1.1}
+.card{position:absolute;border-radius:calc(var(--w)*.12);background:var(--card);box-shadow:0 1px 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.35);transition:left .2s ease,top .2s ease;cursor:pointer;overflow:hidden}
+.card.drag{transition:none;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.card .f{display:none;position:absolute;inset:0}
+.card.up .f{display:block}
+.card:not(.up){background:#8a2346 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 56'%3E%3Cpath d='M16 14h8l2 4v18l-2 4h-8l-2-4V18z' fill='%23ffb627' opacity='.9'/%3E%3Cpath d='M18 10h4v4h-4z M15 40h10v3H15z' fill='%23ffd98a'/%3E%3Cellipse cx='20' cy='27' rx='4' ry='7' fill='%23fff3c4'/%3E%3C/svg%3E") center/62% no-repeat;border:calc(var(--w)*.06) solid #ffcf6b}
+.rk{position:absolute;left:7%;top:2%;font:700 calc(var(--w)*.44)/1 'Atkinson Hyperlegible',sans-serif;letter-spacing:-.04em}
+.rk.ten{letter-spacing:-.09em;font-size:calc(var(--w)*.4)}
+.cs{position:absolute;right:6%;top:6%;width:34%;height:auto}
+.bs{position:absolute;left:50%;top:56%;width:52%;transform:translate(-50%,-50%)}
+.red{color:var(--red);fill:var(--red)}.blk{color:var(--blk);fill:var(--blk)}
+.card.hint{outline:4px solid var(--acc);outline-offset:1px}
+.card.no{animation:no .3s}
+@keyframes no{25%{translate:-5px 0}75%{translate:5px 0}}
+nav{position:relative;display:flex;gap:8px;padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button{font:700 17px/1.1 'Atkinson Hyperlegible',sans-serif;color:var(--ink);background:rgba(255,230,200,.1);border:2px solid var(--line);border-radius:14px;min-height:56px;padding:6px 10px;cursor:pointer;flex:1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:active{background:rgba(255,230,200,.22)}
+button.go{background:var(--acc);color:#2a1424;border-color:var(--acc)}
+button:disabled{opacity:.4}
+#finish{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);flex:none;width:auto;padding:0 28px;z-index:2000;display:none}
+.ov{position:fixed;inset:0;background:rgba(20,8,16,.78);display:none;place-items:center;padding:16px;z-index:5000}
+.ov.on{display:grid}
+.box{background:#fbf2e4;color:#2a1424;border-radius:20px;padding:24px 22px 20px;width:min(520px,100%);max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.box h2{font:400 clamp(26px,6vw,34px)/1.1 'Young Serif',Georgia,serif;margin:0 0 10px}
+.box p{margin:0 0 14px;font-size:18px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap}
+.box button{color:#2a1424;background:#fff;border-color:#d9b48c}
+.box button.go{background:#8a2346;color:#fff;border-color:#8a2346}
+blockquote{margin:6px 0 16px;padding:18px 18px 14px;background:#fff;border-radius:14px;border:2px solid #f0c977;font:400 21px/1.45 'Young Serif',Georgia,serif}
+blockquote cite{display:block;margin-top:10px;font:700 17px 'Atkinson Hyperlegible',sans-serif;color:#8a2346;font-style:normal}
+.box a{color:#8a2346;font-weight:700}
+#lights{display:flex;gap:6px;margin:0 0 12px}
+#lights i{flex:1;height:10px;border-radius:5px;background:#ead7bf}
+#lights i.on{background:#ffb627}
+#vlist{display:grid;gap:10px;margin:0 0 16px}
+#vlist div{background:#fff;border-radius:12px;padding:12px 14px;font-size:17px}
+#vlist div.lock{background:#efe2cf;color:#7a6250}
+#vlist b{display:block;color:#8a2346}
+@media (prefers-reduced-motion:reduce){.card,#warm{transition:none}.card.no{animation:none}}
+</style>
+</head>
+<body>
+<div id="sky"></div><div id="warm"></div>
+<header>
+  <h1><svg viewBox="0 0 40 56" aria-hidden="true"><path d="M16 14h8l2 4v18l-2 4h-8l-2-4V18z" fill="#ffb627"/><path d="M18 9h4v5h-4zM14 40h12v4H14z" fill="#ffd98a"/><ellipse cx="20" cy="27" rx="4" ry="7" fill="#fff3c4"/></svg>Lantern Solitaire</h1>
+  <div id="stat">Moves <b id="moves">0</b></div>
+</header>
+<main><div id="board" aria-label="Card table"></div><button id="finish" class="go">Finish the game</button></main>
+<nav>
+  <button id="bNew">New game</button>
+  <button id="bUndo">Undo</button>
+  <button id="bHint">Hint</button>
+  <button id="bVerses">Verses</button>
+</nav>
+
+<div class="ov" id="ovNew" role="dialog" aria-modal="true" aria-labelledby="hNew"><div class="box">
+  <h2 id="hNew">Start a new game?</h2>
+  <p>Choose how many cards you turn over from the deck each time.</p>
+  <div class="row" style="margin-bottom:10px"><button class="go" id="d1">Turn 1 card (easier)</button><button id="d3">Turn 3 cards (harder)</button></div>
+  <div class="row"><button id="cNew">Keep playing this game</button></div>
+</div></div>
+
+<div class="ov" id="ovWin" role="dialog" aria-modal="true" aria-labelledby="hWin"><div class="box">
+  <h2 id="hWin">All four lanterns are lit</h2>
+  <p id="winTxt">You finished the game. Here is your verse:</p>
+  <blockquote id="verse"></blockquote>
+  <div id="lights"></div>
+  <p id="got"></p>
+  <div class="row" style="margin-bottom:12px"><button class="go" id="again">Play again</button><button id="seeV">My verses</button></div>
+  <p class="don" style="font-size:16px;margin:0 0 12px">Lantern Solitaire is free and has no ads. If you would like to help keep it that way, <a class="donl" href="#" target="_blank" rel="noopener">buy us a coffee</a>.</p>
+  <p style="font-size:16px;margin:0">More Bible stories every day: <a href="https://www.facebook.com/104367039372337" target="_blank" rel="noopener">Scroll &amp; Lantern on Facebook</a></p>
+</div></div>
+
+<div class="ov" id="ovV" role="dialog" aria-modal="true" aria-labelledby="hV"><div class="box">
+  <h2 id="hV">My verses</h2>
+  <p id="vsum"></p>
+  <div id="vlist"></div>
+  <p class="don" style="font-size:16px;margin:0 0 12px">Lantern Solitaire is free and has no ads. If you would like to help keep it that way, <a class="donl" href="#" target="_blank" rel="noopener">buy us a coffee</a>.</p>
+  <div class="row"><button class="go" id="cV">Back to the game</button></div>
+</div></div>
+
+<script>
+{
+const DONATE=''; // owner's donation page link (Buy Me a Coffee); empty = hidden
+document.querySelectorAll('.don').forEach(e=>{if(!DONATE)e.style.display='none';else e.querySelector('a').href=DONATE});
+const V=[
+['Thy word is a lamp unto my feet, and a light unto my path.','Psalm 119:105'],
+['Ye are the light of the world. A city that is set on an hill cannot be hid.','Matthew 5:14'],
+['I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life.','John 8:12'],
+['The LORD is my light and my salvation; whom shall I fear?','Psalm 27:1'],
+['The LORD is my shepherd; I shall not want.','Psalm 23:1'],
+['Be still, and know that I am God.','Psalm 46:10'],
+['Trust in the LORD with all thine heart; and lean not unto thine own understanding.','Proverbs 3:5'],
+['Come unto me, all ye that labour and are heavy laden, and I will give you rest.','Matthew 11:28'],
+['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24'],
+['The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.','Numbers 6:24-25'],
+['I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth.','Psalm 121:1-2'],
+['And the light shineth in darkness; and the darkness comprehended it not.','John 1:5'],
+['They that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.','Isaiah 40:31'],
+['It is of the LORD\u2019s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.','Lamentations 3:22-23'],
+['Peace I leave with you, my peace I give unto you. Let not your heart be troubled, neither let it be afraid.','John 14:27'],
+['Weeping may endure for a night, but joy cometh in the morning.','Psalm 30:5'],
+['The people that walked in darkness have seen a great light.','Isaiah 9:2'],
+['Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.','Joshua 1:9'],
+['O taste and see that the LORD is good: blessed is the man that trusteth in him.','Psalm 34:8'],
+['Jesus Christ the same yesterday, and to day, and for ever.','Hebrews 13:8'],
+['For with God nothing shall be impossible.','Luke 1:37'],
+['He healeth the broken in heart, and bindeth up their wounds.','Psalm 147:3'],
+['Commit thy way unto the LORD; trust also in him; and he shall bring it to pass.','Psalm 37:5'],
+['The path of the just is as the shining light, that shineth more and more unto the perfect day.','Proverbs 4:18'],
+['God is light, and in him is no darkness at all.','1 John 1:5'],
+['Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.','Matthew 5:16'],
+['The LORD, he it is that doth go before thee; he will be with thee, he will not fail thee, neither forsake thee.','Deuteronomy 31:8'],
+['And now abideth faith, hope, charity, these three; but the greatest of these is charity.','1 Corinthians 13:13'],
+['I can do all things through Christ which strengtheneth me.','Philippians 4:13'],
+['The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy.','Zephaniah 3:17']
+];
+const PATH=[
+'M50 90C22 68 6 52 6 32A22 22 0 0 1 50 22A22 22 0 0 1 94 32C94 52 78 68 50 90Z',
+'M50 4L90 50L50 96L10 50Z',
+'M50 8A19 19 0 0 1 66 38A19 19 0 1 1 56 66L64 94H36L44 66A19 19 0 1 1 34 38A19 19 0 0 1 50 8Z',
+'M50 5C34 26 8 40 8 62A19 19 0 0 0 44 72L36 95H64L56 72A19 19 0 0 0 92 62C92 40 66 26 50 5Z'];
+const SN=['hearts','diamonds','clubs','spades'];
+const RN=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const RW=['','Ace','2','3','4','5','6','7','8','9','10','Jack','Queen','King'];
+const red=s=>s<2;
+const svg=(s,c)=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true"><path d="${PATH[s]}"/></svg>`;
+const $=i=>document.getElementById(i);
+const board=$('board');
+const KEY='lantern-solitaire-v1';
+let P={draw:1,wins:0,got:[]};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY+'-p'))||{})}catch(e){}
+let S=null,H=[],L=null,els=[],busy=false;
+
+function saveP(){try{localStorage.setItem(KEY+'-p',JSON.stringify(P))}catch(e){}}
+function saveG(){try{localStorage.setItem(KEY+'-g',JSON.stringify({S,H:H.slice(-60)}))}catch(e){}}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pile=p=>p==='stock'?S.stock:p==='waste'?S.waste:p[0]==='f'?S.found[+p[1]]:S.tab[+p[1]];
+
+function deal(draw){
+  const d=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({id:s*13+r-1,s,r,up:false});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  S={draw,stock:[],waste:[],found:[[],[],[],[]],tab:[[],[],[],[],[],[],[]],moves:0,won:false};
+  for(let c=0;c<7;c++)for(let k=0;k<=c;k++){const x=d.pop();x.up=k===c;S.tab[c].push(x)}
+  S.stock=d;H=[];
+}
+
+function build(){
+  board.innerHTML='';
+  const slots=['stock','waste','f0','f1','f2','f3','t0','t1','t2','t3','t4','t5','t6'];
+  slots.forEach(p=>{const e=document.createElement('div');e.className='slot'+(p==='stock'?' stock':'');e.dataset.p=p;
+    if(p[0]==='f')e.innerHTML='A';
+    if(p[0]==='t')e.innerHTML='K';
+    board.appendChild(e)});
+  els=[];
+  for(let id=0;id<52;id++){const s=Math.floor(id/13),r=id%13+1;const e=document.createElement('div');
+    e.className='card';e.dataset.id=id;
+    e.innerHTML=`<div class="f ${red(s)?'red':'blk'}"><span class="rk${r===10?' ten':''}">${RN[r]}</span>${svg(s,'cs')}${svg(s,'bs')}</div>`;
+    e.setAttribute('aria-label',RW[r]+' of '+SN[s]);
+    board.appendChild(e);els[id]=e}
+}
+
+function layout(){
+  const W=board.clientWidth,Hh=board.clientHeight;
+  const g=Math.max(4,Math.round(W*.012));
+  let w=(W-g*8)/7;
+  w=Math.min(w,(Hh-g*3)/(1.4+1.4+12*.3));
+  w=Math.max(w,30);
+  const h=w*1.4,x0=(W-(w*7+g*6))/2;
+  board.style.setProperty('--w',w+'px');
+  const col=i=>x0+i*(w+g);
+  L={w,h,g,x0,ty:h+g*2.5,W,Hh,col};
+  const at=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px';e.style.width=w+'px';e.style.height=h+'px'};
+  board.querySelectorAll('.slot').forEach(e=>{const p=e.dataset.p;
+    const x=p==='stock'?col(0):p==='waste'?col(1):p[0]==='f'?col(3+ +p[1]):col(+p[1]);
+    at(e,x,p[0]==='t'?L.ty:0);
+    if(p==='waste')e.style.visibility='hidden';
+  });
+  return at;
+}
+
+function render(){
+  const at=layout(),{w,h,col,ty,Hh}=L;
+  const st=board.querySelector('.slot.stock');
+  st.innerHTML=S.stock.length?'':(S.waste.length?'<span>Tap to<br>turn over</span>':'');
+  S.stock.forEach((c,i)=>{const e=els[c.id];c.up=false;e.classList.remove('up');at(e,col(0),0);e.style.zIndex=10+i});
+  const n=S.waste.length,show=S.draw===3?Math.min(3,n):1;
+  S.waste.forEach((c,i)=>{const e=els[c.id];e.classList.add('up');const k=i-(n-show);at(e,col(1)+(k>0?k*w*.3:0),0);e.style.zIndex=100+i});
+  S.found.forEach((f,j)=>f.forEach((c,i)=>{const e=els[c.id];e.classList.add('up');at(e,col(3+j),0);e.style.zIndex=200+i}));
+  S.tab.forEach((t,j)=>{
+    let dn=0,up=0;t.forEach((c,i)=>{if(i<t.length-1)c.up?up++:dn++});
+    const room=Hh-ty-h-6;let fd=h*.13,fu=h*.3;
+    const need=dn*fd+up*fu;if(need>room&&need>0){const k=room/need;fd*=k;fu*=k}
+    let y=ty;t.forEach((c,i)=>{const e=els[c.id];e.classList.toggle('up',c.up);at(e,col(j),y);e.style.zIndex=300+i;y+=c.up?fu:fd});
+  });
+  $('moves').textContent=S.moves;
+  $('bUndo').disabled=!H.length;
+  const done=S.found.reduce((a,f)=>a+f.length,0);
+  $('warm').style.opacity=(done/52).toFixed(2);
+  $('finish').style.display=(!S.won&&canFinish())?'block':'none';
+}
+
+function legal(cards,to){
+  const a=cards[0],d=pile(to),t=d[d.length-1];
+  if(to[0]==='f'){if(cards.length!==1)return false;return t?(t.s===a.s&&a.r===t.r+1):a.r===1}
+  if(to[0]==='t')return t?(t.up&&red(t.s)!==red(a.s)&&a.r===t.r-1):a.r===13;
+  return false;
+}
+function push(){H.push(clone(S));if(H.length>300)H.shift()}
+function doMove(from,i,to){
+  push();const src=pile(from),cards=src.splice(i);pile(to).push(...cards);
+  if(from[0]==='t'&&src.length&&!src[src.length-1].up)src[src.length-1].up=true;
+  S.moves++;after();
+}
+function after(){
+  if(S.found.every(f=>f.length===13)&&!S.won){S.won=true;render();saveG();setTimeout(win,500);return}
+  render();saveG();
+}
+function drawStock(){
+  if(busy||S.won)return;
+  if(!S.stock.length){if(!S.waste.length)return;push();S.stock=S.waste.reverse().map(c=>(c.up=false,c));S.waste=[];S.moves++;after();return}
+  push();const k=Math.min(S.draw,S.stock.length);for(let i=0;i<k;i++){const c=S.stock.pop();c.up=true;S.waste.push(c)}S.moves++;after();
+}
+function where(id){
+  for(const p of ['stock','waste','f0','f1','f2','f3','t0','t1','t2','t3','t4','t5','t6']){const a=pile(p),i=a.findIndex(c=>c.id===id);if(i>=0)return{p,i}}
+}
+function targets(from,i){
+  const cards=pile(from).slice(i),out=[];
+  if(cards.length===1&&from[0]!=='f')for(let f=0;f<4;f++)if(legal(cards,'f'+f)){out.push('f'+f);break}
+  const full=[],empty=[];
+  for(let t=0;t<7;t++){const p='t'+t;if(p===from)continue;if(!legal(cards,p))continue;
+    if(S.tab[t].length)full.push(p);else if(!(from[0]==='t'&&i===0))empty.push(p)}
+  return out.concat(full,empty.slice(0,1));
+}
+function tap(from,i){
+  const ts=targets(from,i);
+  if(ts.length){doMove(from,i,ts[0]);return}
+  const e=els[pile(from)[i].id];e.classList.remove('no');void e.offsetWidth;e.classList.add('no');
+}
+function canFinish(){return !S.stock.length&&!S.waste.length&&S.tab.every(t=>t.every(c=>c.up))&&S.tab.some(t=>t.length)}
+function finish(){
+  if(busy)return;busy=true;$('finish').style.display='none';
+  const step=()=>{
+    let best=null;
+    S.tab.forEach((t,j)=>{const c=t[t.length-1];if(!c)return;for(let f=0;f<4;f++)if(legal([c],'f'+f)&&(!best||c.r<best.r))best={r:c.r,from:'t'+j,i:t.length-1,to:'f'+f}});
+    if(!best){busy=false;render();return}
+    doMove(best.from,best.i,best.to);if(S.won){busy=false;return}
+    setTimeout(step,matchMedia('(prefers-reduced-motion:reduce)').matches?20:110);
+  };step();
+}
+function hint(){
+  board.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+  const cand=[];
+  if(S.waste.length)cand.push(['waste',S.waste.length-1]);
+  S.tab.forEach((t,j)=>{const k=t.findIndex(c=>c.up);if(k>=0){cand.push(['t'+j,t.length-1]);if(k<t.length-1)cand.push(['t'+j,k])}});
+  let pick=null;
+  for(const [p,i] of cand){const ts=targets(p,i);if(!ts.length)continue;
+    if(ts[0][0]==='f'){pick=[p,i];break}
+    if(p[0]==='t'&&i>0&&!pile(p)[i-1].up){pick=pick||[p,i];continue}
+    if(p==='waste')pick=pick||[p,i];
+    if(p[0]==='t'&&i===pile(p).findIndex(c=>c.up)&&pile(ts[0]).length)pick=pick||[p,i];
+  }
+  const show=e=>{e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),1600)};
+  if(pick)show(els[pile(pick[0])[pick[1]].id]);
+  else show(S.stock.length?els[S.stock[S.stock.length-1].id]:board.querySelector('.slot.stock'));
+}
+
+function win(){
+  P.wins++;
+  const left=V.map((_,i)=>i).filter(i=>!P.got.includes(i));
+  const vi=left.length?left[Math.floor(Math.random()*left.length)]:Math.floor(Math.random()*V.length);
+  if(!P.got.includes(vi))P.got.push(vi);saveP();
+  $('verse').innerHTML='';const q=document.createElement('div');q.textContent='\u201C'+V[vi][0]+'\u201D';const c=document.createElement('cite');c.textContent=V[vi][1]+' (KJV)';$('verse').append(q,c);
+  $('winTxt').textContent=`You finished in ${S.moves} moves. Here is your verse:`;
+  $('lights').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<P.got.length%10||(P.got.length&&P.got.length%10===0)?'on':''}"></i>`).join('');
+  $('got').textContent=`You have collected ${P.got.length} of ${V.length} verses. Games won: ${P.wins}.`;
+  open('ovWin');
+}
+function verses(){
+  $('vsum').textContent=P.got.length?`${P.got.length} of ${V.length} collected. Win a game to light the next one.`:'Win a game to collect your first verse.';
+  const box=$('vlist');box.innerHTML='';
+  V.forEach((v,i)=>{const d=document.createElement('div');const b=document.createElement('b');
+    if(P.got.includes(i)){b.textContent=v[1];d.append(b,document.createTextNode(v[0]))}
+    else{d.className='lock';b.textContent='Not yet lit';d.append(b,document.createTextNode('Win a game to reveal this verse.'))}
+    box.appendChild(d)});
+  open('ovV');
+}
+function open(id){$(id).classList.add('on');$(id).querySelector('button').focus()}
+function shut(id){$(id).classList.remove('on')}
+
+function newGame(draw){P.draw=draw;saveP();shut('ovNew');shut('ovWin');deal(draw);
+  const at=layout();S&&els.forEach(e=>{e.classList.remove('up');at(e,L.col(0),0)});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{render();saveG()}));
+}
+
+let dg=null;
+board.addEventListener('pointerdown',e=>{
+  if(busy||S.won||e.button>0)return;
+  const ce=e.target.closest('.card');
+  if(!ce){const s=e.target.closest('.slot');if(s&&s.dataset.p==='stock')drawStock();return}
+  const {p,i}=where(+ce.dataset.id);
+  if(p==='stock'){drawStock();return}
+  const a=pile(p);if(!a[i].up)return;
+  if((p==='waste'||p[0]==='f')&&i!==a.length-1)return;
+  dg={p,i,x:e.clientX,y:e.clientY,m:false,els:a.slice(i).map(c=>els[c.id]),z:a.slice(i).map(c=>els[c.id].style.zIndex)};
+  try{ce.setPointerCapture(e.pointerId)}catch(_){}
+});
+board.addEventListener('pointermove',e=>{
+  if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;
+  if(!dg.m&&Math.hypot(dx,dy)<10)return;dg.m=true;
+  dg.els.forEach((c,k)=>{c.classList.add('drag');c.style.transform=`translate(${dx}px,${dy}px)`;c.style.zIndex=3000+k});
+});
+function endDrag(e,cancel){
+  if(!dg)return;const d=dg;dg=null;
+  d.els.forEach((c,k)=>{c.classList.remove('drag');c.style.transform='';c.style.zIndex=d.z[k]});
+  if(cancel){render();return}
+  if(!d.m){tap(d.p,d.i);return}
+  const r=board.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const ci=Math.max(0,Math.min(6,Math.floor((x-L.x0+L.g/2)/(L.w+L.g))));
+  let to=null;
+  if(y<L.ty-L.g){if(ci>=3)to='f'+(ci-3)}else to='t'+ci;
+  if(to&&to!==d.p&&legal(pile(d.p).slice(d.i),to))doMove(d.p,d.i,to);else render();
+}
+board.addEventListener('pointerup',e=>endDrag(e,false));
+board.addEventListener('pointercancel',e=>endDrag(e,true));
+
+$('bNew').onclick=()=>{$('d1').classList.toggle('go',P.draw===1);$('d3').classList.toggle('go',P.draw===3);open('ovNew')};
+$('d1').onclick=()=>newGame(1);$('d3').onclick=()=>newGame(3);$('cNew').onclick=()=>shut('ovNew');
+$('bUndo').onclick=()=>{if(busy||!H.length)return;S=H.pop();render();saveG()};
+$('bHint').onclick=()=>{if(!busy&&!S.won)hint()};
+$('bVerses').onclick=verses;$('cV').onclick=()=>shut('ovV');
+$('again').onclick=()=>newGame(P.draw);$('seeV').onclick=()=>{shut('ovWin');verses()};
+$('finish').onclick=finish;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['ovNew','ovV'].forEach(shut)});
+const ro=new ResizeObserver(()=>S&&render());ro.observe(board);
+
+function start(data){
+  build();
+  let g=data&&data.S?data:null;
+  if(!g)try{g=JSON.parse(localStorage.getItem(KEY+'-g'))}catch(e){}
+  if(g&&g.S&&g.S.tab){S=g.S;H=g.H||[];render();if(S.won)win()}
+  else newGame(P.draw||1);
+}
+window.claude?.hot?.snapshot?.(()=>({S,H:H.slice(-60)}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.__ls={get S(){return S},set S(v){S=v},render,after,legal,targets,win};
+}
+</script>
+</body>
+</html>
