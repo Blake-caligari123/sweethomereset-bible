@@ -130,6 +130,7 @@ svg.i{width:26px;height:26px;vertical-align:-7px;margin-right:8px}
   <a class="coffee don" id="hCoffee" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h17v8a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#8a2346"/><path d="M23 14h2.5a3.5 3.5 0 0 1 0 7H22" fill="none" stroke="#8a2346" stroke-width="2.4"/><path d="M11 4c-1.5 2 1.5 3 0 5M16 4c-1.5 2 1.5 3 0 5" fill="none" stroke="#c98a2e" stroke-width="2" stroke-linecap="round"/><path d="M4 29h22" stroke="#8a2346" stroke-width="2.4" stroke-linecap="round"/></svg>Buy us a coffee</a>
   <p class="thx" id="hThx" hidden>Thank you for helping keep it free.</p>
   <p class="hfoot">Made by Scroll &amp; Lantern. Bible stories every day on <a href="https://www.facebook.com/104367039372337" target="_blank" rel="noopener">Facebook</a>.</p>
+  <p class="hfoot" id="hPriv" hidden style="font-size:14px;margin:0">We count visits and games (with PostHog) so we can make the game better. No ads, and nothing is sold.</p>
 </div></section>
 
 <div class="ov" id="ovA" role="dialog" aria-modal="true" aria-labelledby="hA"><div class="box">
@@ -183,6 +184,15 @@ const DONATE=''; // owner's donation page link (Buy Me a Coffee); empty = every 
 document.querySelectorAll('.don').forEach(e=>{if(!DONATE)e.style.display='none';else (e.tagName==='A'?e:e.querySelector('a')).href=DONATE});
 if(DONATE)$0('sCoffee').href=DONATE;
 function $0(i){return document.getElementById(i)}
+/* PostHog: counts visits and games. Empty key = off. Only runs on sweethomereset.com. */
+const PH_KEY='';                       // project API key (starts phc_), public by design
+const PH_HOST='https://us.i.posthog.com';  // or https://eu.i.posthog.com
+const PH_ON=!!PH_KEY&&/(^|\.)sweethomereset\.com$/.test(location.hostname);
+function track(ev,props){try{if(PH_ON&&window.posthog)posthog.capture(ev,props||{})}catch(e){}}
+if(PH_ON){
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister identify setPersonProperties reset get_distinct_id get_session_id set_config startSessionRecording stopSessionRecording opt_in_capturing opt_out_capturing has_opted_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init(PH_KEY,{api_host:PH_HOST,person_profiles:'identified_only'});
+}
 const V=[
 ['Thy word is a lamp unto my feet, and a light unto my path.','Psalm 119:105'],
 ['Ye are the light of the world. A city that is set on an hill cannot be hid.','Matthew 5:14'],
@@ -313,6 +323,7 @@ function doMove(from,i,to){
   S.moves++;after();
 }
 function after(){
+  if(S.moves===1)track('first_move',{draw:S.draw});
   if(S.found.every(f=>f.length===13)&&!S.won){S.won=true;render();saveG();setTimeout(win,500);return}
   render();saveG();
 }
@@ -366,7 +377,7 @@ function hint(){
 }
 
 function win(){
-  P.wins++;
+  P.wins++;track('game_won',{moves:S.moves,draw:S.draw,wins:P.wins});
   const left=V.map((_,i)=>i).filter(i=>!P.got.includes(i));
   const vi=left.length?left[Math.floor(Math.random()*left.length)]:Math.floor(Math.random()*V.length);
   if(!P.got.includes(vi))P.got.push(vi);saveP();
@@ -388,7 +399,7 @@ function verses(){
 function open(id){$(id).classList.add('on');$(id).querySelector('button').focus()}
 function shut(id){$(id).classList.remove('on')}
 
-function newGame(draw){P.draw=draw;P.games=(P.games||0)+1;saveP();shut('ovNew');shut('ovWin');hideHome();deal(draw);
+function newGame(draw){P.draw=draw;P.games=(P.games||0)+1;saveP();track('game_started',{draw,games:P.games});shut('ovNew');shut('ovWin');hideHome();deal(draw);
   const at=layout();S&&els.forEach(e=>{e.classList.remove('up');at(e,L.col(0),0)});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{render();saveG()}));
 }
@@ -445,7 +456,7 @@ function showHome(){
 }
 function hideHome(){$('home').classList.remove('on')}
 $('bHome').onclick=showHome;
-$('hPlay').onclick=()=>{if(S&&!S.won){hideHome();render()}else{newGame(P.draw||1);maybeSupport()}};
+$('hPlay').onclick=()=>{track('play_pressed',{continuing:!!(S&&!S.won&&S.moves>0)});if(S&&!S.won){hideHome();render()}else{newGame(P.draw||1);maybeSupport()}};
 $('hNew').onclick=()=>$('bNew').onclick();
 $('hVerses').onclick=verses;
 $('hA2hs').onclick=openA2hs;
@@ -463,13 +474,13 @@ function supportDue(){
   if(U.last&&now-U.last<3*DAY)return false;
   return P.wins>=1||(P.games||0)>=4;
 }
-function maybeSupport(){if(supportDue()){U.last=Date.now();saveU();setTimeout(()=>open('ovSup'),700)}}
+function maybeSupport(){if(supportDue()){U.last=Date.now();saveU();track('support_popup_shown');setTimeout(()=>open('ovSup'),700)}}
 const tapped=()=>{U.tapped=Date.now();saveU()};
-$('sCoffee').addEventListener('click',()=>{tapped();shut('ovSup')});
-$('hCoffee').addEventListener('click',tapped);
-document.querySelectorAll('.donl').forEach(a=>a.addEventListener('click',tapped));
-$('sHave').onclick=()=>{U.have=true;saveU();shut('ovSup')};
-$('sLater').onclick=()=>shut('ovSup');
+$('sCoffee').addEventListener('click',()=>{tapped();track('coffee_tapped',{where:'popup'});shut('ovSup')});
+$('hCoffee').addEventListener('click',()=>{tapped();track('coffee_tapped',{where:'home'})});
+document.querySelectorAll('.donl').forEach(a=>a.addEventListener('click',()=>{tapped();track('coffee_tapped',{where:'dialog'})}));
+$('sHave').onclick=()=>{U.have=true;saveU();track('support_already_have');shut('ovSup')};
+$('sLater').onclick=()=>{track('support_not_now');shut('ovSup')};
 
 /* ---- add to home screen ---- */
 const ua=navigator.userAgent;
@@ -479,8 +490,8 @@ const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger/i.test(ua);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let bip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('aInstall').hidden=false});
-$('aInstall').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(_){}bip=null;$('aInstall').hidden=true};
-addEventListener('appinstalled',()=>{bip=null;$('aInstall').hidden=true});
+$('aInstall').onclick=async()=>{if(!bip)return;track('install_button_tapped');bip.prompt();try{await bip.userChoice}catch(_){}bip=null;$('aInstall').hidden=true};
+addEventListener('appinstalled',()=>{track('app_installed');bip=null;$('aInstall').hidden=true});
 
 const RING=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ffb627" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="#ffb627" stroke-width="2" opacity=".5"/>`;
 const ST='fill="none" stroke="#1a73e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
@@ -513,11 +524,13 @@ function showSteps(k){
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showSteps(b.dataset.k));
 function openA2hs(){
+  track('home_screen_steps_opened',{platform:isIOS?'ios':isAnd?'android':'computer',in_facebook:inApp});
   $('aFb').hidden=!inApp;$('aDone').hidden=!standalone;$('aInstall').hidden=!bip;
   showSteps(isIOS?'ios':isAnd?'and':'pc');
   open('ovA');
 }
 $('cA').onclick=()=>shut('ovA');
+if(PH_ON){posthog.register({from_home_screen:standalone,in_facebook_app:inApp});$('hPriv').hidden=false}
 if('serviceWorker' in navigator&&/sweethomereset\.com$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const ro=new ResizeObserver(()=>S&&render());ro.observe(board);
 
