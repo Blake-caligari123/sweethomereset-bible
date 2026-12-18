@@ -188,7 +188,14 @@ function $0(i){return document.getElementById(i)}
 const PH_KEY='';                       // project API key (starts phc_), public by design
 const PH_HOST='https://us.i.posthog.com';  // or https://eu.i.posthog.com
 const PH_ON=!!PH_KEY&&/(^|\.)sweethomereset\.com$/.test(location.hostname);
-function track(ev,props){try{if(PH_ON&&window.posthog)posthog.capture(ev,props||{})}catch(e){}}
+/* Microsoft Clarity: visit replays and heatmaps. Only runs on sweethomereset.com. */
+const CL_ID='zuyl690oh4';
+const CL_ON=!!CL_ID&&/(^|\.)sweethomereset\.com$/.test(location.hostname);
+if(CL_ON){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",CL_ID);}
+function track(ev,props){
+  try{if(PH_ON&&window.posthog)posthog.capture(ev,props||{})}catch(e){}
+  try{if(CL_ON&&window.clarity)clarity('event',ev)}catch(e){}
+}
 if(PH_ON){
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister identify setPersonProperties reset get_distinct_id get_session_id set_config startSessionRecording stopSessionRecording opt_in_capturing opt_out_capturing has_opted_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 posthog.init(PH_KEY,{api_host:PH_HOST,person_profiles:'identified_only'});
@@ -530,7 +537,9 @@ function openA2hs(){
   open('ovA');
 }
 $('cA').onclick=()=>shut('ovA');
-if(PH_ON){posthog.register({from_home_screen:standalone,in_facebook_app:inApp});$('hPriv').hidden=false}
+if(PH_ON)posthog.register({from_home_screen:standalone,in_facebook_app:inApp});
+if(CL_ON){try{clarity('set','from_home_screen',String(standalone));clarity('set','in_facebook_app',String(inApp))}catch(e){}}
+if(PH_ON||CL_ON){const t=[PH_ON&&'PostHog',CL_ON&&'Microsoft Clarity'].filter(Boolean).join(' and ');$('hPriv').textContent=`We count visits and games (with ${t}) so we can make the game better. No ads, and nothing is sold.`;$('hPriv').hidden=false}
 if('serviceWorker' in navigator&&/sweethomereset\.com$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const ro=new ResizeObserver(()=>S&&render());ro.observe(board);
 
