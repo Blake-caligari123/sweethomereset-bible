@@ -130,7 +130,7 @@ svg.i{width:26px;height:26px;vertical-align:-7px;margin-right:8px}
   <a class="coffee don" id="hCoffee" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h17v8a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#8a2346"/><path d="M23 14h2.5a3.5 3.5 0 0 1 0 7H22" fill="none" stroke="#8a2346" stroke-width="2.4"/><path d="M11 4c-1.5 2 1.5 3 0 5M16 4c-1.5 2 1.5 3 0 5" fill="none" stroke="#c98a2e" stroke-width="2" stroke-linecap="round"/><path d="M4 29h22" stroke="#8a2346" stroke-width="2.4" stroke-linecap="round"/></svg>Buy us a coffee</a>
   <p class="thx" id="hThx" hidden>Thank you for helping keep it free.</p>
   <p class="hfoot">Made by Scroll &amp; Lantern. Bible stories every day on <a href="https://www.facebook.com/104367039372337" target="_blank" rel="noopener">Facebook</a>.</p>
-  <p class="hfoot" id="hPriv" hidden style="font-size:14px;margin:0">We count visits and games (with PostHog) so we can make the game better. No ads, and nothing is sold.</p>
+  <p class="hfoot" id="hPriv" hidden style="font-size:14px;margin:0">We count visits and games (with Microsoft Clarity) so we can make the game better. No ads, and nothing is sold.</p>
 </div></section>
 
 <div class="ov" id="ovA" role="dialog" aria-modal="true" aria-labelledby="hA"><div class="box">
@@ -184,21 +184,12 @@ const DONATE=''; // owner's donation page link (Buy Me a Coffee); empty = every 
 document.querySelectorAll('.don').forEach(e=>{if(!DONATE)e.style.display='none';else (e.tagName==='A'?e:e.querySelector('a')).href=DONATE});
 if(DONATE)$0('sCoffee').href=DONATE;
 function $0(i){return document.getElementById(i)}
-/* PostHog: counts visits and games. Empty key = off. Only runs on sweethomereset.com. */
-const PH_KEY='';                       // project API key (starts phc_), public by design
-const PH_HOST='https://us.i.posthog.com';  // or https://eu.i.posthog.com
-const PH_ON=!!PH_KEY&&/(^|\.)sweethomereset\.com$/.test(location.hostname);
 /* Microsoft Clarity: visit replays and heatmaps. Only runs on sweethomereset.com. */
 const CL_ID='zuyl690oh4';
 const CL_ON=!!CL_ID&&/(^|\.)sweethomereset\.com$/.test(location.hostname);
 if(CL_ON){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",CL_ID);}
 function track(ev,props){
-  try{if(PH_ON&&window.posthog)posthog.capture(ev,props||{})}catch(e){}
   try{if(CL_ON&&window.clarity)clarity('event',ev)}catch(e){}
-}
-if(PH_ON){
-!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister identify setPersonProperties reset get_distinct_id get_session_id set_config startSessionRecording stopSessionRecording opt_in_capturing opt_out_capturing has_opted_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-posthog.init(PH_KEY,{api_host:PH_HOST,person_profiles:'identified_only'});
 }
 const V=[
 ['Thy word is a lamp unto my feet, and a light unto my path.','Psalm 119:105'],
@@ -537,9 +528,8 @@ function openA2hs(){
   open('ovA');
 }
 $('cA').onclick=()=>shut('ovA');
-if(PH_ON)posthog.register({from_home_screen:standalone,in_facebook_app:inApp});
 if(CL_ON){try{clarity('set','from_home_screen',String(standalone));clarity('set','in_facebook_app',String(inApp))}catch(e){}}
-if(PH_ON||CL_ON){const t=[PH_ON&&'PostHog',CL_ON&&'Microsoft Clarity'].filter(Boolean).join(' and ');$('hPriv').textContent=`We count visits and games (with ${t}) so we can make the game better. No ads, and nothing is sold.`;$('hPriv').hidden=false}
+if(CL_ON)$('hPriv').hidden=false;
 if('serviceWorker' in navigator&&/sweethomereset\.com$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const ro=new ResizeObserver(()=>S&&render());ro.observe(board);
 
