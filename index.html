@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lantern Solitaire</title>
+<meta name="description" content="Free Bible solitaire with big, easy cards. Win a game to light a lantern and collect a Bible verse. No ads, ever.">
+<meta name="theme-color" content="#2a1424">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Solitaire">
 <meta name="claude:search" content="Lantern Solitaire is a classic seven-column patience card game with big, easy-to-read cards, made for phones. Tap or drag cards to build four piles from Ace to King. Each win lights the lanterns and reveals a Bible verse for your collection. It looks like a warm lamplit table at night, in deep plum with golden light.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +73,34 @@ blockquote cite{display:block;margin-top:10px;font:700 17px 'Atkinson Hyperlegib
 #vlist div{background:#fff;border-radius:12px;padding:12px 14px;font-size:17px}
 #vlist div.lock{background:#efe2cf;color:#7a6250}
 #vlist b{display:block;color:#8a2346}
+#home{position:fixed;inset:0;z-index:4000;display:none;overflow:auto;background:radial-gradient(120% 70% at 50% 0%,#7a3550,transparent 70%),radial-gradient(70% 40% at 50% 22%,rgba(255,182,39,.2),transparent 75%),var(--bg);padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+#home.on{display:block}
+.hw{max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+.hlogo{width:84px;height:118px;margin:0 auto;filter:drop-shadow(0 0 24px rgba(255,182,39,.6))}
+.ht{font:400 clamp(34px,10vw,46px)/1.05 'Young Serif',Georgia,serif;margin:0}
+.hs{margin:0;font-size:19px;color:var(--soft)}
+.hstat{margin:0 0 6px;font-size:17px;color:var(--soft)}
+.hstat b{color:var(--acc)}
+#home button,.coffee{flex:none;width:100%;min-height:60px;font-size:19px}
+.coffee{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;text-decoration:none;font:700 19px/1.1 'Atkinson Hyperlegible',sans-serif;background:#fff3d6;color:#2a1424!important;border:2px solid #ffcf6b;padding:6px 12px}
+.coffee svg{width:30px;height:30px;flex:none}
+.thx{margin:0;font-size:16px;color:var(--acc)}
+.hfoot{margin:6px 0 0;font-size:16px;color:var(--soft)}
+.hfoot a{color:var(--acc)}
+svg.i{width:26px;height:26px;vertical-align:-7px;margin-right:8px}
+.note{background:#fff0c7;border:2px solid #f0c977;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:17px}
+.tabs{display:flex;gap:6px;margin:0 0 14px}
+.tabs button{min-height:46px;font-size:16px;padding:4px 6px}
+.tabs button[aria-selected=true]{background:#8a2346;color:#fff;border-color:#8a2346}
+.steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
+.steps li{background:#fff;border-radius:14px;padding:12px;display:grid;gap:10px;border:2px solid #efdcc4}
+.steps .tx{display:flex;gap:12px;align-items:flex-start;font-size:18px;text-align:left}
+.steps .n{flex:none;width:34px;height:34px;border-radius:50%;background:#8a2346;color:#fff;display:grid;place-items:center;font-weight:700}
+.steps svg.pic{width:100%;height:auto;border-radius:10px;background:#f3ece3}
+#ovSup .box{text-align:center}
+#ovSup .cup{width:72px;height:72px;margin:0 auto 6px;display:block}
+#ovSup .coffee{margin:0 0 10px;min-height:60px}
+#ovSup .row button{min-height:52px}
 @media (prefers-reduced-motion:reduce){.card,#warm{transition:none}.card.no{animation:none}}
 </style>
 </head>
@@ -75,11 +112,44 @@ blockquote cite{display:block;margin-top:10px;font:700 17px 'Atkinson Hyperlegib
 </header>
 <main><div id="board" aria-label="Card table"></div><button id="finish" class="go">Finish the game</button></main>
 <nav>
+  <button id="bHome">Home</button>
   <button id="bNew">New game</button>
   <button id="bUndo">Undo</button>
   <button id="bHint">Hint</button>
-  <button id="bVerses">Verses</button>
 </nav>
+
+<section id="home" aria-labelledby="hTitle"><div class="hw">
+  <svg class="hlogo" viewBox="0 0 40 56" aria-hidden="true"><path d="M16 14h8l2 4v18l-2 4h-8l-2-4V18z" fill="#ffb627"/><path d="M18 9h4v5h-4zM14 40h12v4H14z" fill="#ffd98a"/><ellipse cx="20" cy="27" rx="4" ry="7" fill="#fff3c4"/></svg>
+  <h2 class="ht" id="hTitle">Lantern Solitaire</h2>
+  <p class="hs">Free Bible solitaire with big, easy cards.<br>No ads, ever.</p>
+  <p class="hstat" id="hStat"></p>
+  <button class="go" id="hPlay">Play</button>
+  <button id="hNew">Start a new game</button>
+  <button id="hVerses">My verses</button>
+  <button id="hA2hs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v7M8.5 11.5h7"/></svg>Put it on your home screen</button>
+  <a class="coffee don" id="hCoffee" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h17v8a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#8a2346"/><path d="M23 14h2.5a3.5 3.5 0 0 1 0 7H22" fill="none" stroke="#8a2346" stroke-width="2.4"/><path d="M11 4c-1.5 2 1.5 3 0 5M16 4c-1.5 2 1.5 3 0 5" fill="none" stroke="#c98a2e" stroke-width="2" stroke-linecap="round"/><path d="M4 29h22" stroke="#8a2346" stroke-width="2.4" stroke-linecap="round"/></svg>Buy us a coffee</a>
+  <p class="thx" id="hThx" hidden>Thank you for helping keep it free.</p>
+  <p class="hfoot">Made by Scroll &amp; Lantern. Bible stories every day on <a href="https://www.facebook.com/104367039372337" target="_blank" rel="noopener">Facebook</a>.</p>
+</div></section>
+
+<div class="ov" id="ovA" role="dialog" aria-modal="true" aria-labelledby="hA"><div class="box">
+  <h2 id="hA">Put the game on your home screen</h2>
+  <p>Then it opens with one tap, just like an app. It is free and takes three taps.</p>
+  <p class="note" id="aFb" hidden>You opened this inside Facebook. First tap <b>&bull;&bull;&bull;</b> in the top corner, then tap <b>Open in browser</b> (it may say Open in Safari or Open in Chrome). Then follow the steps below.</p>
+  <p class="note" id="aDone" hidden>It is already on your home screen. You are playing it from there now.</p>
+  <button class="go" id="aInstall" hidden style="width:100%;margin:0 0 14px">Add it now</button>
+  <div class="tabs" role="tablist"><button role="tab" data-k="ios">iPhone or iPad</button><button role="tab" data-k="and">Android</button><button role="tab" data-k="pc">Computer</button></div>
+  <ol class="steps" id="steps"></ol>
+  <div class="row"><button class="go" id="cA">Done</button></div>
+</div></div>
+
+<div class="ov" id="ovSup" role="dialog" aria-modal="true" aria-labelledby="hSup"><div class="box">
+  <svg class="cup" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h17v8a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#8a2346"/><path d="M23 14h2.5a3.5 3.5 0 0 1 0 7H22" fill="none" stroke="#8a2346" stroke-width="2.4"/><path d="M11 4c-1.5 2 1.5 3 0 5M16 4c-1.5 2 1.5 3 0 5" fill="none" stroke="#c98a2e" stroke-width="2" stroke-linecap="round"/><path d="M4 29h22" stroke="#8a2346" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <h2 id="hSup">Help keep it free</h2>
+  <p>Lantern Solitaire is free for everyone and will never show ads. If you enjoy it, a coffee helps us keep it that way and make more Bible stories.</p>
+  <a class="coffee" id="sCoffee" href="#" target="_blank" rel="noopener">Buy us a coffee</a>
+  <div class="row"><button id="sHave">I already have. Thank you!</button><button id="sLater">Not now</button></div>
+</div></div>
 
 <div class="ov" id="ovNew" role="dialog" aria-modal="true" aria-labelledby="hNew"><div class="box">
   <h2 id="hNew">Start a new game?</h2>
@@ -109,8 +179,10 @@ blockquote cite{display:block;margin-top:10px;font:700 17px 'Atkinson Hyperlegib
 
 <script>
 {
-const DONATE=''; // owner's donation page link (Buy Me a Coffee); empty = hidden
-document.querySelectorAll('.don').forEach(e=>{if(!DONATE)e.style.display='none';else e.querySelector('a').href=DONATE});
+const DONATE=''; // owner's donation page link (Buy Me a Coffee); empty = every coffee button and the support pop-up stay hidden
+document.querySelectorAll('.don').forEach(e=>{if(!DONATE)e.style.display='none';else (e.tagName==='A'?e:e.querySelector('a')).href=DONATE});
+if(DONATE)$0('sCoffee').href=DONATE;
+function $0(i){return document.getElementById(i)}
 const V=[
 ['Thy word is a lamp unto my feet, and a light unto my path.','Psalm 119:105'],
 ['Ye are the light of the world. A city that is set on an hill cannot be hid.','Matthew 5:14'],
@@ -316,7 +388,7 @@ function verses(){
 function open(id){$(id).classList.add('on');$(id).querySelector('button').focus()}
 function shut(id){$(id).classList.remove('on')}
 
-function newGame(draw){P.draw=draw;saveP();shut('ovNew');shut('ovWin');deal(draw);
+function newGame(draw){P.draw=draw;P.games=(P.games||0)+1;saveP();shut('ovNew');shut('ovWin');hideHome();deal(draw);
   const at=layout();S&&els.forEach(e=>{e.classList.remove('up');at(e,L.col(0),0)});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{render();saveG()}));
 }
@@ -353,21 +425,109 @@ board.addEventListener('pointerup',e=>endDrag(e,false));
 board.addEventListener('pointercancel',e=>endDrag(e,true));
 
 $('bNew').onclick=()=>{$('d1').classList.toggle('go',P.draw===1);$('d3').classList.toggle('go',P.draw===3);open('ovNew')};
-$('d1').onclick=()=>newGame(1);$('d3').onclick=()=>newGame(3);$('cNew').onclick=()=>shut('ovNew');
+$('d1').onclick=()=>{newGame(1);maybeSupport()};$('d3').onclick=()=>{newGame(3);maybeSupport()};$('cNew').onclick=()=>shut('ovNew');
 $('bUndo').onclick=()=>{if(busy||!H.length)return;S=H.pop();render();saveG()};
 $('bHint').onclick=()=>{if(!busy&&!S.won)hint()};
-$('bVerses').onclick=verses;$('cV').onclick=()=>shut('ovV');
-$('again').onclick=()=>newGame(P.draw);$('seeV').onclick=()=>{shut('ovWin');verses()};
+$('cV').onclick=()=>shut('ovV');
+$('again').onclick=()=>{newGame(P.draw);maybeSupport()};$('seeV').onclick=()=>{shut('ovWin');verses()};
 $('finish').onclick=finish;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')['ovNew','ovV'].forEach(shut)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['ovNew','ovV','ovA','ovSup'].forEach(shut)});
+
+/* ---- home screen ---- */
+function showHome(){
+  const inPlay=S&&!S.won&&S.moves>0;
+  $('hPlay').textContent=inPlay?'Continue your game':'Play';
+  $('hNew').style.display=inPlay?'':'none';
+  $('hStat').innerHTML=P.wins?`<b>${P.got.length}</b> of ${V.length} verses collected &middot; <b>${P.wins}</b> ${P.wins===1?'game':'games'} won`:'Win a game to light a lantern and collect a Bible verse.';
+  $('hA2hs').style.display=standalone?'none':'';
+  $('hThx').hidden=!(DONATE&&U.have);
+  $('home').classList.add('on');$('hPlay').focus();
+}
+function hideHome(){$('home').classList.remove('on')}
+$('bHome').onclick=showHome;
+$('hPlay').onclick=()=>{if(S&&!S.won){hideHome();render()}else{newGame(P.draw||1);maybeSupport()}};
+$('hNew').onclick=()=>$('bNew').onclick();
+$('hVerses').onclick=verses;
+$('hA2hs').onclick=openA2hs;
+
+/* ---- support pop-up: only when a donation link is set; never on a first game; at most every 3 days;
+   never again after "I already have"; not for 60 days after they tap the coffee link ---- */
+const UK=KEY+'-sup';let U={};
+try{U=JSON.parse(localStorage.getItem(UK))||{}}catch(e){}
+const saveU=()=>{try{localStorage.setItem(UK,JSON.stringify(U))}catch(e){}};
+const DAY=864e5;
+function supportDue(){
+  if(!DONATE||U.have)return false;
+  const now=Date.now();
+  if(U.tapped&&now-U.tapped<60*DAY)return false;
+  if(U.last&&now-U.last<3*DAY)return false;
+  return P.wins>=1||(P.games||0)>=4;
+}
+function maybeSupport(){if(supportDue()){U.last=Date.now();saveU();setTimeout(()=>open('ovSup'),700)}}
+const tapped=()=>{U.tapped=Date.now();saveU()};
+$('sCoffee').addEventListener('click',()=>{tapped();shut('ovSup')});
+$('hCoffee').addEventListener('click',tapped);
+document.querySelectorAll('.donl').forEach(a=>a.addEventListener('click',tapped));
+$('sHave').onclick=()=>{U.have=true;saveU();shut('ovSup')};
+$('sLater').onclick=()=>shut('ovSup');
+
+/* ---- add to home screen ---- */
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAnd=/Android/i.test(ua);
+const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger/i.test(ua);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('aInstall').hidden=false});
+$('aInstall').onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(_){}bip=null;$('aInstall').hidden=true};
+addEventListener('appinstalled',()=>{bip=null;$('aInstall').hidden=true});
+
+const RING=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ffb627" stroke-width="5"/><circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="#ffb627" stroke-width="2" opacity=".5"/>`;
+const ST='fill="none" stroke="#1a73e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const PIC=b=>`<svg class="pic" viewBox="0 0 300 130" aria-hidden="true" font-family="Atkinson Hyperlegible,system-ui,sans-serif">${b}</svg>`;
+const SHARE=(x,y)=>`<g transform="translate(${x} ${y})" ${ST}><path d="M-7 -3h-4v17h22v-17h-4"/><path d="M0 4v-18M-6 -8l6-6 6 6"/></g>`;
+const PLUSBOX=(x,y)=>`<g transform="translate(${x} ${y})" fill="none" stroke="#222" stroke-width="2.4"><rect x="-10" y="-10" width="20" height="20" rx="5"/><path d="M0 -5v10M-5 0h10"/></g>`;
+const ROW=(y,t,hi,icon='')=>`<rect x="40" y="${y}" width="220" height="30" rx="6" fill="${hi?'#fff3c4':'#fff'}" stroke="${hi?'#ffb627':'#ddd'}" stroke-width="${hi?3:1}"/><text x="54" y="${y+20}" font-size="15" font-weight="${hi?700:400}" fill="#222">${t}</text>${icon}`;
+const STEPS={
+ios:[
+ ['Tap the <b>Share</b> button at the bottom of the screen (a box with an arrow pointing up). On newer iPhones, tap <b>&bull;&bull;&bull;</b> first, then <b>Share</b>.',
+  PIC(`<rect x="0" y="0" width="300" height="80" fill="#e9e1d6"/><text x="150" y="45" font-size="15" fill="#777" text-anchor="middle">sweethomereset.com</text><rect x="0" y="80" width="300" height="50" fill="#f8f8f8"/><g ${ST}><path d="M38 96l-8 9 8 9"/><path d="M82 96l8 9-8 9"/><path d="M200 97v16a3 3 0 0 0 3 3h10M202 97h12v19"/><rect x="246" y="96" width="14" height="14" rx="2"/><rect x="251" y="101" width="14" height="14" rx="2"/></g>${SHARE(150,106)}${RING(150,104,19)}`)],
+ ['Scroll down the list and tap <b>Add to Home Screen</b>.',
+  PIC(`<rect width="300" height="130" fill="#ece8e2"/>${ROW(10,'Copy',0)}${ROW(48,'Add to Bookmarks',0)}${ROW(86,'Add to Home Screen',1,PLUSBOX(240,101))}`)],
+ ['Tap <b>Add</b> in the top corner. The lantern will appear on your home screen.',
+  PIC(`<rect width="300" height="130" fill="#f8f8f8"/><text x="16" y="32" font-size="15" fill="#1a73e8">Cancel</text><text x="150" y="32" font-size="15" font-weight="700" fill="#222" text-anchor="middle">Add to Home Screen</text><text x="268" y="32" font-size="16" font-weight="700" fill="#1a73e8" text-anchor="middle">Add</text>${RING(268,27,20)}<rect x="20" y="58" width="52" height="52" rx="12" fill="#2a1424"/><path d="M42 70h8l2 4v18l-2 4h-8l-2-4V74z" fill="#ffb627"/><text x="88" y="90" font-size="16" fill="#222">Solitaire</text>`)]],
+and:[
+ ['Tap the <b>three dots &#8942;</b> in the top corner of Chrome.',
+  PIC(`<rect width="300" height="130" fill="#e9e1d6"/><rect x="0" y="0" width="300" height="50" fill="#f8f8f8"/><rect x="14" y="10" width="220" height="30" rx="15" fill="#eee"/><text x="34" y="30" font-size="14" fill="#555">sweethomereset.com</text><g fill="#333"><circle cx="268" cy="16" r="3"/><circle cx="268" cy="25" r="3"/><circle cx="268" cy="34" r="3"/></g>${RING(268,25,18)}`)],
+ ['Tap <b>Add to Home screen</b> (on some phones it says <b>Install app</b>).',
+  PIC(`<rect width="300" height="130" fill="#ece8e2"/>${ROW(10,'New tab',0)}${ROW(48,'Bookmarks',0)}${ROW(86,'Add to Home screen',1,PLUSBOX(240,101))}`)],
+ ['Tap <b>Add</b> or <b>Install</b>. The lantern will appear on your home screen.',
+  PIC(`<rect width="300" height="130" fill="#ece8e2"/><rect x="30" y="12" width="240" height="106" rx="12" fill="#fff"/><text x="48" y="40" font-size="16" font-weight="700" fill="#222">Add to Home screen</text><rect x="48" y="52" width="30" height="30" rx="7" fill="#2a1424"/><path d="M60 58h6l1.5 3v12l-1.5 3h-6l-1.5-3V61z" fill="#ffb627"/><text x="88" y="72" font-size="15" fill="#222">Solitaire</text><text x="150" y="106" font-size="15" fill="#1a73e8">Cancel</text><text x="232" y="106" font-size="15" font-weight="700" fill="#1a73e8" text-anchor="middle">Add</text>${RING(232,101,19)}`)]],
+pc:[
+ ['In Chrome or Edge, click the <b>install</b> button at the right end of the address bar, then click <b>Install</b>. Or press <b>Ctrl + D</b> (on a Mac, <b>&#8984; + D</b>) to bookmark the game.',
+  PIC(`<rect width="300" height="130" fill="#e9e1d6"/><rect x="0" y="0" width="300" height="56" fill="#f8f8f8"/><rect x="14" y="12" width="272" height="32" rx="16" fill="#eee"/><text x="34" y="33" font-size="14" fill="#555">sweethomereset.com</text><g transform="translate(262 28)" fill="none" stroke="#333" stroke-width="2.2"><rect x="-9" y="-8" width="18" height="13" rx="2"/><path d="M-4 9h8M0 -5v6M-3 -2l3 3 3-3"/></g>${RING(262,28,17)}`)]]
+};
+function showSteps(k){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+  $('steps').innerHTML=STEPS[k].map((s,i)=>`<li><div class="tx"><span class="n">${i+1}</span><span>${s[0]}</span></div>${s[1]}</li>`).join('');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showSteps(b.dataset.k));
+function openA2hs(){
+  $('aFb').hidden=!inApp;$('aDone').hidden=!standalone;$('aInstall').hidden=!bip;
+  showSteps(isIOS?'ios':isAnd?'and':'pc');
+  open('ovA');
+}
+$('cA').onclick=()=>shut('ovA');
+if('serviceWorker' in navigator&&/sweethomereset\.com$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const ro=new ResizeObserver(()=>S&&render());ro.observe(board);
 
 function start(data){
   build();
   let g=data&&data.S?data:null;
   if(!g)try{g=JSON.parse(localStorage.getItem(KEY+'-g'))}catch(e){}
-  if(g&&g.S&&g.S.tab){S=g.S;H=g.H||[];render();if(S.won)win()}
-  else newGame(P.draw||1);
+  if(g&&g.S&&g.S.tab){S=g.S;H=g.H||[];render()}
+  else{deal(P.draw||1);requestAnimationFrame(()=>{render();saveG()})}
+  showHome();
 }
 window.claude?.hot?.snapshot?.(()=>({S,H:H.slice(-60)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
